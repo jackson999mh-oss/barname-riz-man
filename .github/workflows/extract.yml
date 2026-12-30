@@ -1,0 +1,69 @@
+
+name: Extract Android source ZIP
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract project files
+        run: |
+          python - <<'PY'
+          import zipfile
+          from pathlib import Path, PurePosixPath
+
+          archive = Path("barname-riz-man-android-source.zip")
+          root = Path(".")
+
+          if not archive.exists():
+              raise SystemExit("Source ZIP not found")
+
+          with zipfile.ZipFile(archive) as z:
+              files = [
+                  n for n in z.namelist()
+                  if not n.endswith("/")
+              ]
+              parts = [PurePosixPath(n).parts for n in files]
+
+              common = None
+              if parts and all(
+                  len(p) > 1 and p[0] == parts[0][0]
+                  for p in parts
+              ):
+                  common = parts[0][0]
+
+              for name in files:
+                  p = PurePosixPath(name)
+                  relative = Path(*(
+                      p.parts[1:] if common else p.parts
+                  ))
+
+                  if not relative.parts:
+                      continue
+
+                  target = root / relative
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  target.write_bytes(z.read(name))
+
+          print("Extraction completed")
+          PY
+
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Extract Android project source"
+            git push
+          fi
+          
