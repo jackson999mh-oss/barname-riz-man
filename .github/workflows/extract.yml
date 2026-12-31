@@ -50,6 +50,9 @@ jobs:
                   if not relative.parts:
                       continue
 
+                  if relative.as_posix() == ".github/workflows/build-apk.yml":
+                      continue
+
                   target = root / relative
                   target.parent.mkdir(parents=True, exist_ok=True)
                   target.write_bytes(z.read(name))
@@ -66,4 +69,3 @@ jobs:
             git commit -m "Extract Android project source"
             git push
           fi
-          
