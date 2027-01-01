@@ -1,3 +1,4 @@
+
 package ir.mhb.barname_riz_man
 
 import android.app.*
@@ -22,7 +23,9 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = TaskStore(this)
+
         requestNotifications()
+        requestExactAlarmPermission()
         buildScreen()
 
         if (intent.getBooleanExtra("quick_add", false)) {
@@ -47,9 +50,32 @@ class MainActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
             != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+
             requestPermissions(
-                arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 10
+                arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),
+                10
             )
+        }
+    }
+
+    private fun requestExactAlarmPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val alarmManager = getSystemService(AlarmManager::class.java)
+
+            if (!alarmManager.canScheduleExactAlarms()) {
+                try {
+                    val intent = Intent(
+                        android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM
+                    )
+                    startActivity(intent)
+                } catch (_: Exception) {
+                    Toast.makeText(
+                        this,
+                        "لطفاً مجوز یادآوری دقیق را از تنظیمات فعال کن.",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
         }
     }
 
