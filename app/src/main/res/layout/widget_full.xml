@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="12dp"
+    android:background="#FFFFFF">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="#FFEA00"
+        android:padding="10dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="MHB Planner"
+            android:textColor="#174C3D"
+            android:textStyle="bold"
+            android:textSize="18sp"/>
+
+        <TextView
+            android:id="@+id/widget_today_count"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="امروز: ۰"
+            android:textColor="#174C3D"
+            android:textStyle="bold"
+            android:textSize="13sp"/>
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="کارهای امروز"
+        android:textColor="#174C3D"
+        android:textStyle="bold"
+        android:textSize="15sp"
+        android:paddingTop="10dp"
+        android:paddingBottom="5dp"/>
+
+    <TextView
+        android:id="@+id/widget_today_tasks"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="هنوز کاری ثبت نشده"
+        android:textColor="#333333"
+        android:textSize="14sp"
+        android:padding="5dp"/>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="فوری‌ها"
+        android:textColor="#D32F2F"
+        android:textStyle="bold"
+        android:textSize="15sp"
+        android:paddingTop="8dp"
+        android:paddingBottom="5dp"/>
+
+    <TextView
+        android:id="@+id/widget_urgent_tasks"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="مورد فوری وجود ندارد"
+        android:textColor="#C62828"
+        android:textSize="14sp"
+        android:padding="5dp"/>
+
+    <Button
+        android:id="@+id/widget_add_button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="+ افزودن کار جدید"
+        android:textColor="#174C3D"
+        android:backgroundTint="#FFEA00"/>
+</LinearLayout>
