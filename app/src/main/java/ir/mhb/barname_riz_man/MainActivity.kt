@@ -1,4 +1,3 @@
-
 package ir.mhb.barname_riz_man
 
 import android.app.*
@@ -19,7 +18,6 @@ class MainActivity : Activity() {
 
     private val green = Color.rgb(15, 76, 61)
     private val yellow = Color.rgb(255, 234, 0)
-    private val white = Color.WHITE
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -59,7 +57,7 @@ class MainActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(16, 12, 16, 12)
-            setBackgroundColor(white)
+            setBackgroundColor(Color.WHITE)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
 
@@ -109,8 +107,7 @@ class MainActivity : Activity() {
                 categories
             )
             setSelection(
-                categories.indexOf(existing?.period ?: "روزانه")
-                    .coerceAtLeast(0)
+                categories.indexOf(existing?.period ?: "روزانه").coerceAtLeast(0)
             )
         }
 
@@ -119,9 +116,7 @@ class MainActivity : Activity() {
             isChecked = existing?.urgent ?: false
         }
 
-        val dateFormat = SimpleDateFormat(
-            "yyyy-MM-dd HH:mm", Locale.US
-        )
+        val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US)
 
         val date = EditText(this).apply {
             hint = "تاریخ و ساعت: 2027-01-01 18:30"
@@ -148,51 +143,48 @@ class MainActivity : Activity() {
             .create()
 
         dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-                .setOnClickListener {
-                    val name = title.text.toString().trim()
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val name = title.text.toString().trim()
 
-                    if (name.isEmpty()) {
-                        title.error = "عنوان کار را وارد کن"
-                        return@setOnClickListener
-                    }
-
-                    val parsed = try {
-                        dateFormat.isLenient = false
-                        dateFormat.parse(date.text.toString().trim())?.time
-                    } catch (_: Exception) {
-                        null
-                    }
-
-                    if (parsed == null) {
-                        date.error = "تاریخ و ساعت معتبر نیست"
-                        return@setOnClickListener
-                    }
-
-                    val tasks = store.all()
-                    val task = Task(
-                        existing?.id ?: System.currentTimeMillis(),
-                        name,
-                        period.selectedItem.toString(),
-                        urgent.isChecked,
-                        parsed,
-                        existing?.done ?: false
-                    )
-
-                    if (existing == null) {
-                        tasks.add(task)
-                    } else {
-                        val index = tasks.indexOfFirst {
-                            it.id == existing.id
-                        }
-                        if (index >= 0) tasks[index] = task
-                    }
-
-                    store.save(tasks)
-                    AlarmScheduler.schedule(this, task)
-                    refresh()
-                    dialog.dismiss()
+                if (name.isEmpty()) {
+                    title.error = "عنوان کار را وارد کن"
+                    return@setOnClickListener
                 }
+
+                val parsed = try {
+                    dateFormat.isLenient = false
+                    dateFormat.parse(date.text.toString().trim())?.time
+                } catch (_: Exception) {
+                    null
+                }
+
+                if (parsed == null) {
+                    date.error = "تاریخ و ساعت معتبر نیست"
+                    return@setOnClickListener
+                }
+
+                val tasks = store.all()
+                val task = Task(
+                    existing?.id ?: System.currentTimeMillis(),
+                    name,
+                    period.selectedItem.toString(),
+                    urgent.isChecked,
+                    parsed,
+                    existing?.done ?: false
+                )
+
+                if (existing == null) {
+                    tasks.add(task)
+                } else {
+                    val index = tasks.indexOfFirst { it.id == existing.id }
+                    if (index >= 0) tasks[index] = task
+                }
+
+                store.save(tasks)
+                AlarmScheduler.schedule(this@MainActivity, task)
+                refresh()
+                dialog.dismiss()
+            }
         }
 
         dialog.show()
@@ -245,12 +237,22 @@ class MainActivity : Activity() {
 
                 val done = CheckBox(this).apply {
                     isChecked = task.done
+
                     setOnCheckedChangeListener { _, checked ->
+                        val updatedTask = task.copy(done = checked)
+
                         val all = store.all().map {
-                            if (it.id == task.id) it.copy(done = checked)
-                            else it
+                            if (it.id == task.id) updatedTask else it
                         }
+
                         store.save(all)
+
+                        if (checked) {
+                            AlarmScheduler.cancel(this@MainActivity, task.id)
+                        } else {
+                            AlarmScheduler.schedule(this@MainActivity, updatedTask)
+                        }
+
                         refresh()
                     }
                 }
@@ -260,19 +262,15 @@ class MainActivity : Activity() {
                         if (task.urgent) "\n🔴 فوری" else ""
 
                     textSize = 15f
-                    setTextColor(
-                        if (task.urgent) Color.RED else Color.DKGRAY
-                    )
+                    setTextColor(if (task.urgent) Color.RED else Color.DKGRAY)
+
                     if (task.urgent) {
                         setTypeface(null, android.graphics.Typeface.BOLD)
                     }
                 }
 
                 row.addView(done)
-                row.addView(
-                    label,
-                    LinearLayout.LayoutParams(0, -2, 1f)
-                )
+                row.addView(label, LinearLayout.LayoutParams(0, -2, 1f))
 
                 row.addView(Button(this).apply {
                     text = "ویرایش"
@@ -281,16 +279,18 @@ class MainActivity : Activity() {
 
                 row.addView(Button(this).apply {
                     text = "حذف"
+
                     setOnClickListener {
                         AlertDialog.Builder(this@MainActivity)
                             .setMessage("این کار حذف شود؟")
                             .setNegativeButton("انصراف", null)
                             .setPositiveButton("حذف") { _, _ ->
+                                AlarmScheduler.cancel(this@MainActivity, task.id)
+
                                 store.save(
-                                    store.all().filterNot {
-                                        it.id == task.id
-                                    }
+                                    store.all().filterNot { it.id == task.id }
                                 )
+
                                 refresh()
                             }
                             .show()
